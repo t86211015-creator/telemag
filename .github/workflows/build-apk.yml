@@ -37,10 +37,38 @@ jobs:
         timeout-minutes: 15
         env:
           CI: "true"
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           set -e
-          yes n | bubblewrap update --manifest=./twa-manifest.json --skipPwaValidation
-          yes n | bubblewrap build
+          test -n "$JAVA_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "/usr/local/lib/android/sdk"
+          }
+          EOF
+
+          if [ -f "./twa-manifest.json" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "./twa-manifest.json";
+              const m = JSON.parse(fs.readFileSync(p, "utf8"));
+              m.jdkPath = process.env.JAVA_HOME;
+              if ("androidSdkPath" in m) {
+                m.androidSdkPath = "/usr/local/lib/android/sdk";
+              }
+              fs.writeFileSync(p, JSON.stringify(m, null, 2));
+            '
+            bubblewrap update --manifest=./twa-manifest.json --skipPwaValidation
+          else
+            bubblewrap init --manifest=https://1015-creator.github.io/telemag/manifest.webmanifest --directory=.
+          fi
+
+          bubblewrap build
 
       - name: Copy APK artifact
         run: |
