@@ -1,2 +1,0 @@
-# telemag
-telemag новый месенджер 
