@@ -1,0 +1,20 @@
+{
+  "packageId": "io.github.YOUR_USERNAME.telemag",
+  "host": "YOUR_USERNAME.github.io",
+  "name": "Telemag",
+  "launcherName": "Telemag",
+  "display": "standalone",
+  "themeColor": "#0B0B0C",
+  "navigationColor": "#0B0B0C",
+  "backgroundColor": "#0B0B0C",
+  "enableNotifications": true,
+  "startUrl": "/telemag/index.html",
+  "iconUrl": "https://YOUR_USERNAME.github.io/telemag/icon-512.png",
+  "maskableIconUrl": "https://YOUR_USERNAME.github.io/telemag/icon-512.png",
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "telemag"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1
+} 
