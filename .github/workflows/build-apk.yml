@@ -61,11 +61,17 @@ jobs:
               if ("androidSdkPath" in m) {
                 m.androidSdkPath = "/usr/local/lib/android/sdk";
               }
+              if (!m.appVersionName) {
+                m.appVersionName = "1.0.0";
+              }
+              if (!m.appVersionCode) {
+                m.appVersionCode = 1;
+              }
               fs.writeFileSync(p, JSON.stringify(m, null, 2));
             '
             bubblewrap update --manifest=./twa-manifest.json --skipPwaValidation
           else
-            bubblewrap init --manifest=https://1015-creator.github.io/telemag/manifest.webmanifest --directory=.
+            printf "1.0.0\n1\n" | bubblewrap init --manifest=https://1015-creator.github.io/telemag/manifest.webmanifest --directory=.
           fi
 
           bubblewrap build
