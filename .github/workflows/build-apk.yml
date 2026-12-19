@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,6 +34,7 @@ jobs:
         run: npm install -g @bubblewrap/cli
 
       - name: Build Android APK
+        timeout-minutes: 15
         env:
           CI: "true"
         run: |
