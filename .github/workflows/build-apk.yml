@@ -1,0 +1,57 @@
+name: Build Telemag APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "twa-manifest.json"
+      - ".github/workflows/build-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Decode signing keystore (if configured)
+        if: env.TELEMAG_KEYSTORE_BASE64 != ''
+        env:
+          TELEMAG_KEYSTORE_BASE64: ${{ secrets.TELEMAG_KEYSTORE_BASE64 }}
+        run: |
+          echo "$TELEMAG_KEYSTORE_BASE64" | base64 -d > android.keystore
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Build Android APK
+        env:
+          KEY_ALIAS: ${{ secrets.TELEMAG_KEY_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.TELEMAG_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.TELEMAG_KEY_PASSWORD }}
+        run: |
+          bubblewrap update --manifest=./twa-manifest.json --skipPwaValidation || true
+          bubblewrap build --skipPwaValidation
+
+      - name: Copy APK artifact
+        run: |
+          mkdir -p dist
+          cp app-release-signed.apk dist/Telemag.apk 2>/dev/null || cp app-release-unsigned.apk dist/Telemag.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telemag-apk
+          path: dist/Telemag.apk 
