@@ -115,7 +115,7 @@
       <input
         id="apkInput"
         type="url"
-        placeholder="https://github.com/YOUR_USERNAME/telemag/releases/download/v1.0.0/Telemag.apk"
+        placeholder="https://github.com/xxxtmg12/telemag/releases/download/v1.0.0/Telemag.apk"
         autocomplete="off"
       />
       <button id="checkBtn" type="button">Verify</button>
@@ -136,7 +136,7 @@
 
   <script>
     const STORAGE_KEY = "telemag_apk_url_v1";
-    const DEFAULT_URL = "https://github.com/YOUR_USERNAME/telemag/releases/download/v1.0.0/Telemag.apk";
+    const DEFAULT_URL = "https://github.com/xxxtmg12/telemag/releases/download/v1.0.0/Telemag.apk";
 
     const apkInput = document.getElementById("apkInput");
     const checkBtn = document.getElementById("checkBtn");
@@ -168,11 +168,6 @@
 
       if (!parsed.pathname.toLowerCase().endsWith(".apk")) {
         setStatus("URL saved, but the path does not end with .apk — verify your Release asset.", "err");
-        return false;
-      }
-
-      if (parsed.hostname.includes("YOUR_USERNAME")) {
-        setStatus("Replace YOUR_USERNAME with your actual GitHub username.", "err");
         return false;
       }
 
