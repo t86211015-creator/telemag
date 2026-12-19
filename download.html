@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Telemag — Скачать для Android</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: rgba(24, 24, 27, 0.85);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.68);
+      --line: rgba(255, 255, 255, 0.16);
+      --btn-bg: #ffffff;
+      --btn-fg: #0b0b0c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.12), transparent 55%), var(--bg);
+      color: var(--text);
+    }
+    .box {
+      width: 100%;
+      max-width: 460px;
+      padding: 28px 22px;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.03em; }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.5; font-size: 15px; }
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .warn { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="badge">Android · APK</div>
+    <h1>Telemag</h1>
+    <p>Скачайте установочный файл на телефон, откройте его из «Загрузок» и нажмите «Установить».</p>
+    <a id="apkLink" class="download-btn" href="#" download="Telemag.apk">Скачать Telemag.apk</a>
+    <div id="linkNote" class="warn"></div>
+  </main>
+
+  <script>
+    const APK_DOWNLOAD_URL = "https://github.com/ВАШ_ЛОГИН/ВАШ_РЕПОЗИТОРИЙ/releases/download/v1.0.0/Telemag.apk";
+    const link = document.getElementById("apkLink");
+    const note = document.getElementById("linkNote");
+    link.href = APK_DOWNLOAD_URL;
+    if (APK_DOWNLOAD_URL.includes("ВАШ_ЛОГИН")) {
+      note.textContent = "Подставьте реальный URL релиза в APK_DOWNLOAD_URL.";
+    }
+  </script>
+</body>
+</html> 
