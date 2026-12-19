@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Telemag — Download for Android</title>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: rgba(24, 24, 27, 0.88);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.68);
+      --line: rgba(255, 255, 255, 0.16);
+      --btn-bg: #ffffff;
+      --btn-fg: #0b0b0c;
+      --ok: #34d399;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.14), transparent 55%), var(--bg);
+      color: var(--text);
+    }
+    .box {
+      width: 100%;
+      max-width: 460px;
+      padding: 26px 22px;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.03em; }
+    p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+    button {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .steps {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .steps ol { margin: 6px 0 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="badge">Android · APK</div>
+    <h1>Telemag</h1>
+    <p>Paste a direct GitHub Releases link, click Verify, and download the installer.</p>
+
+    <label for="apkInput">Custom .APK URL</label>
+    <div class="row">
+      <input
+        id="apkInput"
+        type="url"
+        placeholder="https://github.com/YOUR_USERNAME/telemag/releases/download/v1.0.0/Telemag.apk"
+        autocomplete="off"
+      />
+      <button id="checkBtn" type="button">Verify</button>
+    </div>
+
+    <a id="downloadBtn" class="download-btn" href="#" download="Telemag.apk">Download Telemag.apk</a>
+    <div id="status" class="status">URL has not been verified yet.</div>
+
+    <div class="steps">
+      <strong>Installation on Android:</strong>
+      <ol>
+        <li>Download <code>Telemag.apk</code> and open it from notifications or Downloads.</li>
+        <li>Allow installation from your browser if Android prompts you.</li>
+        <li>Tap Install and open Telemag from your app drawer.</li>
+      </ol>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "telemag_apk_url_v1";
+    const DEFAULT_URL = "https://github.com/YOUR_USERNAME/telemag/releases/download/v1.0.0/Telemag.apk";
+
+    const apkInput = document.getElementById("apkInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusEl = document.getElementById("status");
+
+    function setStatus(text, type = "") {
+      statusEl.textContent = text;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function applyUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      let parsed;
+      try {
+        parsed = new URL(trimmed);
+      } catch {
+        setStatus("Invalid URL. Enter a full https:// link.", "err");
+        return false;
+      }
+
+      if (parsed.protocol !== "https:") {
+        setStatus("An HTTPS link is required.", "err");
+        return false;
+      }
+
+      downloadBtn.href = parsed.toString();
+      localStorage.setItem(STORAGE_KEY, parsed.toString());
+
+      if (!parsed.pathname.toLowerCase().endsWith(".apk")) {
+        setStatus("URL saved, but the path does not end with .apk — verify your Release asset.", "err");
+        return false;
+      }
+
+      if (parsed.hostname.includes("YOUR_USERNAME")) {
+        setStatus("Replace YOUR_USERNAME with your actual GitHub username.", "err");
+        return false;
+      }
+
+      setStatus("URL is valid. Ready to download Telemag.apk.", "ok");
+      return true;
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_URL;
+    apkInput.value = saved;
+    applyUrl(saved);
+
+    checkBtn.addEventListener("click", () => applyUrl(apkInput.value));
+    apkInput.addEventListener("change", () => applyUrl(apkInput.value));
+  </script>
+</body>
+</html> 
